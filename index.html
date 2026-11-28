@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đếm Ngược Lễ Hội 2026 - 2027 | Vietnam & International Countdown</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Tùy chỉnh thanh cuộn và hiệu ứng nền Glassmorphism */
+        body {
+            background-color: #090d16;
+            color: #f8fafc;
+            overflow-x: hidden;
+            transition: background 0.8s ease;
+        }
+
+        /* Các biến chủ đề động */
+        :root {
+            --glow-primary: rgba(239, 68, 68, 0.35);
+            --glow-secondary: rgba(16, 185, 129, 0.25);
+            --accent-color: #ef4444;
+        }
+
+        .glass-panel {
+            background: rgba(17, 25, 40, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            background: rgba(30, 41, 59, 0.7);
+            border-color: rgba(255, 255, 255, 0.22);
+            box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-card.active-card {
+            border-color: var(--accent-color);
+            background: rgba(30, 41, 59, 0.8);
+            box-shadow: 0 0 25px -5px var(--glow-primary);
+        }
+
+        .digit-box {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Vùng ánh sáng nền */
+        .ambient-blob-1 {
+            background: radial-gradient(circle, var(--glow-primary) 0%, rgba(0,0,0,0) 70%);
+            transition: background 0.8s ease;
+        }
+        .ambient-blob-2 {
+            background: radial-gradient(circle, var(--glow-secondary) 0%, rgba(0,0,0,0) 70%);
+            transition: background 0.8s ease;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* Hiệu ứng Custom Emoji sắc nét & đổ bóng 3D */
+        .custom-emoji-glow {
+            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 18px var(--glow-primary));
+        }
+        .custom-emoji-sm {
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+        }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-rose-500 selection:text-white">
+
+    <!-- Canvas cho hiệu ứng hạt (Tuyết rơi, Hoa đào, Pháo hoa...) -->
+    <canvas id="particle-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Ánh sáng Ambient phía sau -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="ambient-blob-1 absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full blur-3xl animate-pulse-slow"></div>
+        <div class="ambient-blob-2 absolute top-1/3 -right-40 w-[550px] h-[550px] rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Container chính -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Header & Đồng hồ giờ Việt Nam (UTC+7) -->
+        <header class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-3">
+                <div id="header-brand-icon" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500/20 to-amber-500/20 border border-white/15 flex items-center justify-center p-1.5 shadow-lg shadow-rose-500/20">
+                    <!-- Custom SVG Brand Icon được chèn bằng JS -->
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-400">
+                        Lễ Hội Countdown
+                    </h1>
+                    <p class="text-xs text-slate-400">2026 — 2027 • Chuẩn giờ Việt Nam (UTC+7)</p>
+                </div>
+            </div>
+
+            <!-- Đồng hồ thời gian thực GMT+7 -->
+            <div class="glass-panel px-4 py-2.5 rounded-2xl flex items-center gap-3 text-sm">
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-slate-400 font-medium hidden md:inline">Giờ Việt Nam:</span>
+                </div>
+                <div id="vn-live-clock" class="font-mono font-bold text-slate-100 tracking-wide">
+                    --:--:-- • --/--/----
+                </div>
+            </div>
+        </header>
+
+        <!-- KHU VỰC HERO SPOTLIGHT -->
+        <section id="hero-spotlight" class="glass-panel rounded-3xl p-6 sm:p-10 mb-10 relative overflow-hidden transition-all duration-500">
+            <!-- Nút kích hoạt pháo hoa ăn mừng thủ công -->
+            <button onclick="triggerCelebrationBurst()" title="Bắn pháo hoa ăn mừng!" class="absolute top-5 right-5 z-20 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition active:scale-95 flex items-center gap-2 text-xs font-medium">
+                <span id="btn-firework-icon" class="w-4 h-4 inline-flex items-center justify-center"></span>
+                <span class="hidden sm:inline">Pháo hoa</span>
+            </button>
+
+            <div class="flex flex-col items-center text-center max-w-4xl mx-auto">
+                <!-- Badge trạng thái -->
+                <div id="hero-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30 mb-5">
+                    <span id="hero-badge-icon" class="w-4 h-4 inline-flex items-center justify-center"></span>
+                    <span id="hero-status-text">Sự kiện sắp diễn ra</span>
+                </div>
+
+                <!-- Custom Emoji & Tên sự kiện lớn -->
+                <div id="hero-icon" class="w-20 h-20 sm:w-28 sm:h-28 mb-4 animate-float select-none custom-emoji-glow flex items-center justify-center">
+                    <!-- Custom Emoji Render -->
+                </div>
+                <h2 id="hero-title" class="text-3xl sm:text-5xl font-black tracking-tight text-white mb-2 leading-tight">
+                    Đang tải sự kiện...
+                </h2>
+                <p id="hero-date-str" class="text-sm sm:text-base text-slate-400 font-medium mb-8">
+                    --/--/---- • --:-- (GMT+7)
+                </p>
+
+                <!-- Lưới 4 ô đếm ngược: Ngày - Giờ - Phút - Giây -->
+                <div class="grid grid-cols-4 gap-2.5 sm:gap-5 w-full max-w-2xl">
+                    <div class="digit-box rounded-2xl sm:rounded-3xl py-4 sm:py-6 px-2 flex flex-col items-center justify-center">
+                        <span id="hero-days" class="font-mono text-3xl sm:text-6xl font-extrabold text-white tracking-tight">00</span>
+                        <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-slate-400 mt-1 sm:mt-2">Ngày</span>
+                    </div>
+                    <div class="digit-box rounded-2xl sm:rounded-3xl py-4 sm:py-6 px-2 flex flex-col items-center justify-center">
+                        <span id="hero-hours" class="font-mono text-3xl sm:text-6xl font-extrabold text-white tracking-tight">00</span>
+                        <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-slate-400 mt-1 sm:mt-2">Giờ</span>
+                    </div>
+                    <div class="digit-box rounded-2xl sm:rounded-3xl py-4 sm:py-6 px-2 flex flex-col items-center justify-center">
+                        <span id="hero-minutes" class="font-mono text-3xl sm:text-6xl font-extrabold text-white tracking-tight">00</span>
+                        <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-slate-400 mt-1 sm:mt-2">Phút</span>
+                    </div>
+                    <div class="digit-box rounded-2xl sm:rounded-3xl py-4 sm:py-6 px-2 flex flex-col items-center justify-center relative overflow-hidden">
+                        <span id="hero-seconds" class="font-mono text-3xl sm:text-6xl font-extrabold text-rose-400 tracking-tight transition-colors duration-300">00</span>
+                        <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-slate-400 mt-1 sm:mt-2">Giây</span>
+                    </div>
+                </div>
+
+                <!-- Thông báo ăn mừng khi sự kiện đã đến -->
+                <div id="hero-celebration-banner" class="hidden w-full max-w-xl p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-rose-500/20 to-purple-500/20 border border-amber-400/30 mt-6">
+                    <p class="text-lg sm:text-xl font-bold text-amber-300 flex items-center justify-center gap-2">
+                        <span id="banner-icon-left" class="w-6 h-6 inline-block"></span>
+                        <span>Sự kiện đã chính thức diễn ra! Chúc mừng lễ hội!</span>
+                        <span id="banner-icon-right" class="w-6 h-6 inline-block"></span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- THANH CÔNG CỤ TIỆN ÍCH (BỘ LỌC & THÊM SỰ KIỆN) -->
+        <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6">
+            <!-- Bộ lọc trạng thái -->
+            <div class="flex items-center gap-1.5 p-1.5 rounded-2xl glass-panel self-start sm:self-auto overflow-x-auto max-w-full">
+                <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white/15 text-white shadow">
+                    Tất cả (<span id="count-all">11</span>)
+                </button>
+                <button onclick="setFilter('upcoming')" id="filter-upcoming" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white">
+                    Sắp tới (<span id="count-upcoming">0</span>)
+                </button>
+                <button onclick="setFilter('past')" id="filter-past" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white">
+                    Đã qua (<span id="count-past">0</span>)
+                </button>
+            </div>
+
+            <!-- Nút mở Modal thêm sự kiện mới -->
+            <div class="flex items-center gap-2">
+                <button onclick="openAddModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-white text-sm font-bold shadow-lg shadow-rose-500/25 transition active:scale-95 flex items-center justify-center gap-2">
+                    <span class="text-lg leading-none">+</span>
+                    <span>Thêm sự kiện mới</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- DANH SÁCH THẺ SỰ KIỆN (GRID CARDS) -->
+        <section id="events-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+            <!-- Các thẻ sự kiện sẽ được render tự động bằng JavaScript -->
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-xs text-slate-500 py-6 border-t border-white/5">
+            <p>Thiết kế cho mùa lễ hội 2026 - 2027 • Nhấn vào thẻ bất kỳ để xem đếm ngược lớn & đổi hiệu ứng không khí lễ hội.</p>
+        </footer>
+    </div>
+
+    <!-- MODAL THÊM SỰ KIỆN CÁ NHÂN (HỖ TRỢ CUSTOM EMOJI PICKER 3 CHẾ ĐỘ) -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-6 sm:p-7 border border-white/15 shadow-2xl transform transition-all my-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2.5">
+                    <span id="modal-title-icon" class="w-6 h-6 inline-flex items-center justify-center"></span>
+                    <span>Thêm sự kiện cá nhân</span>
+                </h3>
+                <button onclick="closeAddModal()" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white transition">
+                    ✕
+                </button>
+            </div>
+
+            <form id="add-event-form" onsubmit="handleAddEvent(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Tên sự kiện / Kỷ niệm</label>
+                    <input type="text" id="input-title" required placeholder="Ví dụ: Sinh nhật của tôi, Kỷ niệm 1 năm..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-rose-500">
+                </div>
+
+                <!-- TRÌNH CHỌN CUSTOM EMOJI 3 CHẾ ĐỘ -->
+                <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-white/10">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Chọn Custom Emoji</label>
+                        <!-- Tabs chọn chế độ -->
+                        <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-white/10">
+                            <button type="button" onclick="switchEmojiTab('preset')" id="tab-emoji-preset" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500 text-white transition">
+                                Bộ có sẵn
+                            </button>
+                            <button type="button" onclick="switchEmojiTab('url')" id="tab-emoji-url" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">
+                                Link ảnh
+                            </button>
+                            <button type="button" onclick="switchEmojiTab('upload')" id="tab-emoji-upload" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">
+                                Tải ảnh lên
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3.5">
+                        <!-- Khung xem trước Custom Emoji đang chọn -->
+                        <div class="shrink-0 flex flex-col items-center">
+                            <div id="custom-emoji-preview" class="w-16 h-16 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-2 shadow-inner">
+                                <!-- Preview Render -->
+                            </div>
+                            <span class="text-[10px] text-slate-400 mt-1">Xem trước</span>
+                        </div>
+
+                        <!-- Nội dung từng tab -->
+                        <div class="flex-1 min-w-0">
+                            <!-- Tab 1: Lưới Custom Emoji Vector có sẵn -->
+                            <div id="panel-emoji-preset" class="grid grid-cols-5 sm:grid-cols-6 gap-1.5 max-h-28 overflow-y-auto pr-1">
+                                <!-- Các nút chọn icon render bằng JS -->
+                            </div>
+
+                            <!-- Tab 2: Dán URL ảnh Custom Emoji (PNG, GIF, SVG, WebP) -->
+                            <div id="panel-emoji-url" class="hidden space-y-1.5">
+                                <input type="url" id="input-emoji-url" oninput="handleEmojiUrlChange(this.value)" placeholder="https://example.com/custom-emoji.gif" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-rose-500">
+                                <p class="text-[11px] text-slate-400">Hỗ trợ ảnh động GIF, PNG tách nền, SVG, WebP.</p>
+                            </div>
+
+                            <!-- Tab 3: Tải file ảnh lên từ thiết bị -->
+                            <div id="panel-emoji-upload" class="hidden space-y-1.5">
+                                <label class="flex flex-col items-center justify-center w-full py-2.5 px-3 rounded-xl border border-dashed border-white/25 hover:border-rose-400 bg-slate-900/70 hover:bg-slate-900 cursor-pointer transition text-center">
+                                    <span class="text-xs font-semibold text-rose-300">📁 Chọn file ảnh từ thiết bị</span>
+                                    <span class="text-[10px] text-slate-400 mt-0.5">PNG, GIF, WebP, SVG (Tối đa 1.5MB)</span>
+                                    <input type="file" id="input-emoji-file" accept="image/png,image/gif,image/webp,image/svg+xml,image/jpeg" onchange="handleEmojiFileUpload(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Chủ đề hiệu ứng nền</label>
+                    <select id="input-theme" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-white text-sm focus:outline-none focus:border-rose-500">
+                        <option value="fireworks">Pháo hoa rực rỡ</option>
+                        <option value="tet">Hoa đào & Mai vàng</option>
+                        <option value="noel">Tuyết rơi mùa đông</option>
+                        <option value="valentine">Trái tim bay bổng</option>
+                        <option value="vn_red_gold">Sao vàng rực rỡ</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Ngày & Giờ (Tính theo giờ Việt Nam UTC+7)</label>
+                    <input type="datetime-local" id="input-datetime" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-white text-sm focus:outline-none focus:border-rose-500">
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm font-medium transition">
+                        Hủy
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-white text-sm font-bold shadow-lg transition">
+                        Lưu sự kiện
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST THÔNG BÁO (Thay thế hoàn toàn alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // =========================================================================
+        // 1. HỆ THỐNG CUSTOM EMOJI SVG TRỰC TUYẾN (TWEMOJI CDN + FALLBACK AN TOÀN)
+        // =========================================================================
+        const TWEMOJI_SVG_BASE = 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg';
+
+        const CUSTOM_EMOJI_LIBRARY = {
+            ce_noel: {
+                name: 'Cây thông Noel (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f384.svg`
+            },
+            ce_newyear: {
+                name: 'Pháo hoa Tết Dương Lịch (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f386.svg`
+            },
+            ce_giaothua: {
+                name: 'Pháo bông Giao thừa (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f387.svg`
+            },
+            ce_lixi: {
+                name: 'Bao Lì Xì Tết (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f9e7.svg`
+            },
+            ce_valentine: {
+                name: 'Trái tim Valentine (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f496.svg`
+            },
+            ce_women: {
+                name: 'Hoa hồng & Bó hoa 8/3 (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f490.svg`
+            },
+            ce_hungvuong: {
+                name: 'Ngọn đuốc / Di sản 10/3 (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f525.svg`
+            },
+            ce_flagvn: {
+                name: 'Quốc kỳ Việt Nam (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f1fb-1f1f3.svg`
+            },
+            ce_labor: {
+                name: 'Huy chương & Vinh danh 1/5 (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f3c5.svg`
+            },
+            ce_kids: {
+                name: 'Bóng bay Thiếu nhi 1/6 (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f388.svg`
+            },
+            ce_star: {
+                name: 'Ngôi sao Rực rỡ 2/9 (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f31f.svg`
+            },
+            ce_cake: {
+                name: 'Bánh Sinh Nhật (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f382.svg`
+            },
+            ce_trophy: {
+                name: 'Cúp Vô Địch (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f3c6.svg`
+            },
+            ce_rocket: {
+                name: 'Tên lửa Bứt phá (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/1f680.svg`
+            },
+            ce_sparkle: {
+                name: 'Lấp lánh Lễ hội (Twemoji SVG)',
+                url: `${TWEMOJI_SVG_BASE}/2728.svg`
+            }
+        };
+
+        const FALLBACK_SVG_DATA_URI = `data:image/svg+xml;utf8,${encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1e293b"/><path d="M32 10 Q34 29 53 31 Q34 33 32 52 Q30 33 11 31 Q30 29 32 10 Z" fill="#fbbf24"/></svg>`
+        )}`;
+
+        function resolveCustomEmojiSrc(iconValue) {
+            if (!iconValue) return CUSTOM_EMOJI_LIBRARY.ce_sparkle.url;
+            if (iconValue.startsWith('http://') || iconValue.startsWith('https://') || iconValue.startsWith('data:image/')) {
+                return iconValue;
+            }
+            const preset = CUSTOM_EMOJI_LIBRARY[iconValue] || CUSTOM_EMOJI_LIBRARY.ce_sparkle;
+            return preset.url;
+        }
+
+        // Hàm render Custom Emoji bằng ảnh SVG từ mạng (hoặc URL/Data URI người dùng chọn) kèm fallback an toàn
+        function renderCustomEmojiHTML(iconValue, extraClass = '') {
+            const src = resolveCustomEmojiSrc(iconValue);
+            return `<img src="${src}" alt="Custom Emoji" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG_DATA_URI}';" class="w-full h-full object-contain rounded-xl select-none ${extraClass}">`;
+        }
+
+        // =========================================================================
+        // 2. DỮ LIỆU GỐC 11 SỰ KIỆN LỄ HỘI (SỬ DỤNG CUSTOM EMOJI)
+        // =========================================================================
+        const DEFAULT_EVENTS = [
+            {
+                id: 'noel-2026',
+                title: 'Lễ Giáng Sinh (Noel)',
+                icon: 'ce_noel',
+                timestamp: 1798131600, // 25/12/2026 00:00:00 GMT+7
+                theme: 'noel',
+                category: 'Quốc tế',
+                isCustom: false
+            },
+            {
+                id: 'newyear-2027',
+                title: 'Tết Dương Lịch 2027',
+                icon: 'ce_newyear',
+                timestamp: 1798736400, // 01/01/2027 00:00:00 GMT+7
+                theme: 'fireworks',
+                category: 'Quốc tế',
+                isCustom: false
+            },
+            {
+                id: 'giaothua-2027',
+                title: 'Giao thừa Tết Nguyên Đán (Đinh Mùi)',
+                icon: 'ce_giaothua',
+                timestamp: 1801760400, // 05/02/2027 00:00:00 GMT+7
+                theme: 'tet',
+                category: 'Việt Nam',
+                isCustom: false
+            },
+            {
+                id: 'mung1tet-2027',
+                title: 'Mùng 1 Tết Nguyên Đán (Đinh Mùi)',
+                icon: 'ce_lixi',
+                timestamp: 1801846800, // 06/02/2027 00:00:00 GMT+7
+                theme: 'tet',
+                category: 'Việt Nam',
+                isCustom: false
+            },
+            {
+                id: 'valentine-2027',
+                title: 'Lễ Tình Nhân (Valentine)',
+                icon: 'ce_valentine',
+                timestamp: 1802538000, // 14/02/2027 00:00:00 GMT+7
+                theme: 'valentine',
+                category: 'Quốc tế',
+                isCustom: false
+            },
+            {
+                id: 'women-2027',
+                title: 'Ngày Quốc tế Phụ nữ (8/3)',
+                icon: 'ce_women',
+                timestamp: 1804438800, // 08/03/2027 00:00:00 GMT+7
+                theme: 'valentine',
+                category: 'Quốc tế',
+                isCustom: false
+            },
+            {
+                id: 'hungvuong-2027',
+                title: 'Giỗ Tổ Hùng Vương (10/3 ÂL)',
+                icon: 'ce_hungvuong',
+                timestamp: 1807808400, // 16/04/2027 00:00:00 GMT+7
+                theme: 'vn_red_gold',
+                category: 'Việt Nam',
+                isCustom: false
+            },
+            {
+                id: 'giaiphong-2027',
+                title: 'Giải phóng miền Nam (30/4)',
+                icon: 'ce_flagvn',
+                timestamp: 1809018000, // 30/04/2027 00:00:00 GMT+7
+                theme: 'vn_red_gold',
+                category: 'Việt Nam',
+                isCustom: false
+            },
+            {
+                id: 'laodong-2027',
+                title: 'Quốc tế Lao động (1/5)',
+                icon: 'ce_labor',
+                timestamp: 1809104400, // 01/05/2027 00:00:00 GMT+7
+                theme: 'fireworks',
+                category: 'Quốc tế',
+                isCustom: false
+            },
+            {
+                id: 'thieunhi-2027',
+                title: 'Quốc tế Thiếu nhi (1/6)',
+                icon: 'ce_kids',
+                timestamp: 1811782800, // 01/06/2027 00:00:00 GMT+7
+                theme: 'fireworks',
+                category: 'Quốc tế',
+                isCustom: false
+            },
+            {
+                id: 'quockhanh-2027',
+                title: 'Quốc khánh Việt Nam (2/9)',
+                icon: 'ce_star',
+                timestamp: 1819818000, // 02/09/2027 00:00:00 GMT+7
+                theme: 'vn_red_gold',
+                category: 'Việt Nam',
+                isCustom: false
+            }
+        ];
+
+        // Cấu hình bảng màu theo từng chủ đề lễ hội
+        const THEME_CONFIG = {
+            noel: {
+                glowPrimary: 'rgba(220, 38, 38, 0.35)',
+                glowSecondary: 'rgba(16, 185, 129, 0.3)',
+                accent: '#ef4444',
+                secColor: 'text-emerald-400',
+                particleType: 'snow'
+            },
+            tet: {
+                glowPrimary: 'rgba(239, 68, 68, 0.4)',
+                glowSecondary: 'rgba(245, 158, 11, 0.35)',
+                accent: '#f59e0b',
+                secColor: 'text-amber-400',
+                particleType: 'blossom'
+            },
+            valentine: {
+                glowPrimary: 'rgba(236, 72, 153, 0.38)',
+                glowSecondary: 'rgba(244, 63, 94, 0.28)',
+                accent: '#ec4899',
+                secColor: 'text-pink-400',
+                particleType: 'hearts'
+            },
+            vn_red_gold: {
+                glowPrimary: 'rgba(220, 38, 38, 0.42)',
+                glowSecondary: 'rgba(234, 179, 8, 0.32)',
+                accent: '#eab308',
+                secColor: 'text-yellow-400',
+                particleType: 'stars'
+            },
+            fireworks: {
+                glowPrimary: 'rgba(99, 102, 241, 0.38)',
+                glowSecondary: 'rgba(236, 72, 153, 0.28)',
+                accent: '#818cf8',
+                secColor: 'text-indigo-400',
+                particleType: 'sparkles'
+            }
+        };
+
+        // Trạng thái ứng dụng
+        let allEvents = [];
+        let selectedEventId = null;
+        let currentFilter = 'all';
+        let currentParticleMode = 'snow';
+        let celebratedEvents = new Set();
+
+        // Trạng thái Custom Emoji Picker trong Modal
+        let selectedCustomIconValue = 'ce_cake';
+        let activeEmojiTab = 'preset';
+
+        // =========================================================================
+        // 3. XỬ LÝ THỜI GIAN CHUẨN VIỆT NAM (UTC+7)
+        // =========================================================================
+        function formatVietnamDateTime(unixSec) {
+            const vnDate = new Date((unixSec + 7 * 3600) * 1000);
+            const daysOfWeek = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            const dayName = daysOfWeek[vnDate.getUTCDay()];
+            const dd = String(vnDate.getUTCDate()).padStart(2, '0');
+            const mm = String(vnDate.getUTCMonth() + 1).padStart(2, '0');
+            const yyyy = vnDate.getUTCFullYear();
+            const hh = String(vnDate.getUTCHours()).padStart(2, '0');
+            const min = String(vnDate.getUTCMinutes()).padStart(2, '0');
+            const ss = String(vnDate.getUTCSeconds()).padStart(2, '0');
+
+            return {
+                full: `${dayName}, ${dd}/${mm}/${yyyy} • ${hh}:${min}:${ss} (GMT+7)`,
+                shortDate: `${dd}/${mm}/${yyyy}`,
+                timeOnly: `${hh}:${min}`,
+                clockFormat: `${hh}:${min}:${ss} • ${dd}/${mm}/${yyyy}`
+            };
+        }
+
+        function getTimeDiffBreakdown(targetUnixSec) {
+            const nowSec = Math.floor(Date.now() / 1000);
+            const diff = targetUnixSec - nowSec;
+
+            // Trong vòng 24 giờ sau thời điểm bắt đầu sự kiện được coi là đang diễn ra
+            if (diff <= 0 && diff > -86400) {
+                return { days: 0, hours: 0, minutes: 0, seconds: 0, isPast: false, isOngoing: true };
+            }
+            if (diff <= -86400) {
+                return { days: 0, hours: 0, minutes: 0, seconds: 0, isPast: true, isOngoing: false };
+            }
+
+            const days = Math.floor(diff / 86400);
+            const hours = Math.floor((diff % 86400) / 3600);
+            const minutes = Math.floor((diff % 3600) / 60);
+            const seconds = diff % 60;
+
+            return { days, hours, minutes, seconds, isPast: false, isOngoing: false };
+        }
+
+        // =========================================================================
+        // 4. QUẢN LÝ DỮ LIỆU & RENDER GIAO DIỆN
+        // =========================================================================
+        const STORAGE_KEY = 'vn_holiday_countdown_custom_events_v2';
+
+        function loadEvents() {
+            let customEvents = [];
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        customEvents = parsed;
+                    }
+                }
+            } catch (err) {
+                console.warn('Không thể đọc dữ liệu sự kiện từ localStorage:', err);
+            }
+
+            allEvents = [...DEFAULT_EVENTS, ...customEvents].sort((a, b) => a.timestamp - b.timestamp);
+
+            const nowSec = Math.floor(Date.now() / 1000);
+            const nextUpcoming = allEvents.find(ev => ev.timestamp > nowSec - 86400) || allEvents[0];
+            if (nextUpcoming) {
+                selectEvent(nextUpcoming.id, false);
+            }
+        }
+
+        function saveCustomEvents() {
+            const customOnly = allEvents.filter(ev => ev.isCustom);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(customOnly));
+                return true;
+            } catch (err) {
+                console.error('Lỗi lưu localStorage (có thể do vượt giới hạn dung lượng):', err);
+                showToast('Bộ nhớ trình duyệt đã đầy, sự kiện chỉ được lưu tạm thời trong phiên này!');
+                return false;
+            }
+        }
+
+        function selectEvent(eventId, scrollToTop = false) {
+            const ev = allEvents.find(e => e.id === eventId);
+            if (!ev) return;
+
+            selectedEventId = eventId;
+            const theme = THEME_CONFIG[ev.theme] || THEME_CONFIG.fireworks;
+            currentParticleMode = theme.particleType;
+
+            // Cập nhật biến CSS chủ đề động
+            document.documentElement.style.setProperty('--glow-primary', theme.glowPrimary);
+            document.documentElement.style.setProperty('--glow-secondary', theme.glowSecondary);
+            document.documentElement.style.setProperty('--accent-color', theme.accent);
+
+            // Cập nhật màu số giây trên Hero
+            const heroSecondsEl = document.getElementById('hero-seconds');
+            if (heroSecondsEl) {
+                heroSecondsEl.className = `font-mono text-3xl sm:text-6xl font-extrabold ${theme.secColor} tracking-tight transition-colors duration-300`;
+            }
+
+            // Cập nhật nội dung tĩnh trên Hero với Custom Emoji sắc nét
+            const heroIconEl = document.getElementById('hero-icon');
+            const heroTitleEl = document.getElementById('hero-title');
+            const heroDateStrEl = document.getElementById('hero-date-str');
+
+            if (heroIconEl) heroIconEl.innerHTML = renderCustomEmojiHTML(ev.icon || ev.emoji);
+            if (heroTitleEl) heroTitleEl.textContent = ev.title;
+            if (heroDateStrEl) heroDateStrEl.textContent = formatVietnamDateTime(ev.timestamp).full;
+
+            // Highlight thẻ đang chọn
+            document.querySelectorAll('.event-card-item').forEach(card => {
+                if (card.dataset.id === eventId) {
+                    card.classList.add('active-card');
+                } else {
+                    card.classList.remove('active-card');
+                }
+            });
+
+            updateTick();
+
+            if (scrollToTop) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function renderCardsGrid() {
+            const grid = document.getElementById('events-grid');
+            const nowSec = Math.floor(Date.now() / 1000);
+
+            // Đếm số lượng cho thanh filter
+            let upcomingCount = 0;
+            let pastCount = 0;
+            allEvents.forEach(ev => {
+                if (ev.timestamp > nowSec) upcomingCount++;
+                else pastCount++;
+            });
+
+            document.getElementById('count-all').textContent = allEvents.length;
+            document.getElementById('count-upcoming').textContent = upcomingCount;
+            document.getElementById('count-past').textContent = pastCount;
+
+            // Lọc danh sách hiển thị
+            const filtered = allEvents.filter(ev => {
+                if (currentFilter === 'upcoming') return ev.timestamp > nowSec;
+                if (currentFilter === 'past') return ev.timestamp <= nowSec;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full glass-panel rounded-3xl p-10 text-center text-slate-400">
+                        <div class="w-12 h-12 mx-auto mb-3 opacity-70">${renderCustomEmojiHTML('ce_sparkle')}</div>
+                        <p class="font-medium">Không có sự kiện nào trong mục này.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(ev => {
+                const dateInfo = formatVietnamDateTime(ev.timestamp);
+                const isSelected = ev.id === selectedEventId;
+                const iconVal = ev.icon || ev.emoji;
+                
+                return `
+                    <div data-id="${ev.id}" onclick="selectEvent('${ev.id}', true)" 
+                         class="event-card-item glass-card rounded-3xl p-5 cursor-pointer flex flex-col justify-between relative group ${isSelected ? 'active-card' : ''}">
+                        
+                        <!-- Nút xóa nếu là sự kiện tự thêm -->
+                        ${ev.isCustom ? `
+                            <button onclick="deleteCustomEvent(event, '${ev.id}')" title="Xóa sự kiện này" 
+                                    class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold z-10">
+                                ✕
+                            </button>
+                        ` : ''}
+
+                        <div>
+                            <!-- Header của thẻ: Custom Emoji + Badge trạng thái -->
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center p-2 shadow-inner group-hover:scale-110 transition-transform custom-emoji-sm">
+                                    ${renderCustomEmojiHTML(iconVal)}
+                                </div>
+                                <span id="badge-${ev.id}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                                    Sắp diễn ra
+                                </span>
+                            </div>
+
+                            <!-- Tên & Ngày tháng -->
+                            <h3 class="text-lg font-bold text-white group-hover:text-rose-300 transition-colors line-clamp-1 mb-1" title="${ev.title}">
+                                ${ev.title}
+                            </h3>
+                            <p class="text-xs text-slate-400 font-medium mb-4 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 inline-block"></span>
+                                <span>${dateInfo.shortDate} • ${dateInfo.timeOnly} (GMT+7)</span>
+                            </p>
+                        </div>
+
+                        <div>
+                            <!-- Bộ đếm ngược thu nhỏ cập nhật từng giây -->
+                            <div id="mini-timer-${ev.id}" class="w-full py-2.5 px-3 rounded-xl bg-slate-950/60 border border-white/5 font-mono text-xs sm:text-sm font-bold text-center text-slate-200">
+                                --d --h --m --s
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateTick();
+        }
+
+        function updateTick() {
+            const nowSec = Math.floor(Date.now() / 1000);
+
+            // 1. Cập nhật đồng hồ giờ Việt Nam trên Header
+            const vnClockEl = document.getElementById('vn-live-clock');
+            if (vnClockEl) {
+                vnClockEl.textContent = formatVietnamDateTime(nowSec).clockFormat;
+            }
+
+            // 2. Cập nhật Hero Spotlight
+            const heroEv = allEvents.find(e => e.id === selectedEventId);
+            if (heroEv) {
+                const diffInfo = getTimeDiffBreakdown(heroEv.timestamp);
+                const badgeEl = document.getElementById('hero-badge');
+                const statusTextEl = document.getElementById('hero-status-text');
+                const celebBanner = document.getElementById('hero-celebration-banner');
+                const daysEl = document.getElementById('hero-days');
+                const hoursEl = document.getElementById('hero-hours');
+                const minutesEl = document.getElementById('hero-minutes');
+                const secondsEl = document.getElementById('hero-seconds');
+
+                if (daysEl) daysEl.textContent = String(diffInfo.days).padStart(2, '0');
+                if (hoursEl) hoursEl.textContent = String(diffInfo.hours).padStart(2, '0');
+                if (minutesEl) minutesEl.textContent = String(diffInfo.minutes).padStart(2, '0');
+                if (secondsEl) secondsEl.textContent = String(diffInfo.seconds).padStart(2, '0');
+
+                if (badgeEl && statusTextEl && celebBanner) {
+                    if (diffInfo.isOngoing) {
+                        badgeEl.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-amber-500/25 text-amber-300 border border-amber-400/40 mb-5 animate-bounce';
+                        statusTextEl.textContent = 'Đang diễn ra hôm nay!';
+                        celebBanner.classList.remove('hidden');
+
+                        if (!celebratedEvents.has(heroEv.id)) {
+                            celebratedEvents.add(heroEv.id);
+                            triggerCelebrationBurst();
+                        }
+                    } else if (diffInfo.isPast) {
+                        badgeEl.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-slate-500/20 text-slate-300 border border-slate-500/30 mb-5';
+                        statusTextEl.textContent = 'Sự kiện đã diễn ra';
+                        celebBanner.classList.add('hidden');
+                    } else {
+                        badgeEl.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30 mb-5';
+                        statusTextEl.textContent = 'Đang đếm ngược';
+                        celebBanner.classList.add('hidden');
+                    }
+                }
+            }
+
+            // 3. Cập nhật bộ đếm thu nhỏ trên tất cả thẻ sự kiện
+            allEvents.forEach(ev => {
+                const miniTimerEl = document.getElementById(`mini-timer-${ev.id}`);
+                const cardBadgeEl = document.getElementById(`badge-${ev.id}`);
+                if (!miniTimerEl || !cardBadgeEl) return;
+
+                const d = getTimeDiffBreakdown(ev.timestamp);
+                if (d.isOngoing) {
+                    cardBadgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                    cardBadgeEl.textContent = 'Đang diễn ra';
+                    miniTimerEl.className = 'w-full py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-400/30 font-mono text-xs sm:text-sm font-bold text-center text-amber-300';
+                    miniTimerEl.textContent = 'CHÚC MỪNG LỄ HỘI!';
+                } else if (d.isPast) {
+                    cardBadgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-slate-500/15 text-slate-400 border border-slate-500/25';
+                    cardBadgeEl.textContent = 'Đã qua';
+                    miniTimerEl.className = 'w-full py-2.5 px-3 rounded-xl bg-slate-950/40 border border-white/5 font-mono text-xs sm:text-sm font-medium text-center text-slate-500';
+                    miniTimerEl.textContent = 'Đã kết thúc';
+                } else {
+                    cardBadgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
+                    cardBadgeEl.textContent = 'Sắp tới';
+                    miniTimerEl.className = 'w-full py-2.5 px-3 rounded-xl bg-slate-950/60 border border-white/5 font-mono text-xs sm:text-sm font-bold text-center text-slate-200';
+                    
+                    const hh = String(d.hours).padStart(2, '0');
+                    const mm = String(d.minutes).padStart(2, '0');
+                    const ss = String(d.seconds).padStart(2, '0');
+                    miniTimerEl.textContent = `${d.days}d ${hh}h ${mm}m ${ss}s`;
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. TƯƠNG TÁC NGƯỜI DÙNG & TRÌNH CHỌN CUSTOM EMOJI
+        // =========================================================================
+        function initStaticCustomIcons() {
+            document.getElementById('header-brand-icon').innerHTML = renderCustomEmojiHTML('ce_sparkle');
+            document.getElementById('btn-firework-icon').innerHTML = renderCustomEmojiHTML('ce_newyear');
+            document.getElementById('hero-badge-icon').innerHTML = renderCustomEmojiHTML('ce_sparkle');
+            document.getElementById('banner-icon-left').innerHTML = renderCustomEmojiHTML('ce_newyear');
+            document.getElementById('banner-icon-right').innerHTML = renderCustomEmojiHTML('ce_newyear');
+            document.getElementById('modal-title-icon').innerHTML = renderCustomEmojiHTML('ce_sparkle');
+        }
+
+        function renderPresetEmojiPicker() {
+            const container = document.getElementById('panel-emoji-preset');
+            container.innerHTML = Object.entries(CUSTOM_EMOJI_LIBRARY).map(([key, item]) => {
+                const isSelected = selectedCustomIconValue === key;
+                return `
+                    <button type="button" onclick="selectPresetCustomEmoji('${key}')" title="${item.name}"
+                            class="preset-emoji-btn w-10 h-10 p-1.5 rounded-xl border transition flex items-center justify-center ${isSelected ? 'bg-rose-500/25 border-rose-400 scale-105' : 'bg-white/5 border-white/10 hover:bg-white/15'}">
+                        ${renderCustomEmojiHTML(key)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updateEmojiPreview() {
+            const previewEl = document.getElementById('custom-emoji-preview');
+            previewEl.innerHTML = renderCustomEmojiHTML(selectedCustomIconValue);
+        }
+
+        function switchEmojiTab(tabName) {
+            activeEmojiTab = tabName;
+            document.querySelectorAll('.emoji-tab-btn').forEach(btn => {
+                btn.className = 'emoji-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+            });
+            document.getElementById(`tab-emoji-${tabName}`).className = 'emoji-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500 text-white transition';
+
+            document.getElementById('panel-emoji-preset').classList.toggle('hidden', tabName !== 'preset');
+            document.getElementById('panel-emoji-url').classList.toggle('hidden', tabName !== 'url');
+            document.getElementById('panel-emoji-upload').classList.toggle('hidden', tabName !== 'upload');
+        }
+
+        function selectPresetCustomEmoji(key) {
+            selectedCustomIconValue = key;
+            renderPresetEmojiPicker();
+            updateEmojiPreview();
+        }
+
+        function handleEmojiUrlChange(urlVal) {
+            const trimmed = urlVal.trim();
+            if (trimmed) {
+                selectedCustomIconValue = trimmed;
+                updateEmojiPreview();
+            }
+        }
+
+        function handleEmojiFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Vui lòng chọn ảnh có dung lượng dưới 5MB!');
+                event.target.value = '';
+                return;
+            }
+
+            // Nếu là GIF động dung lượng nhỏ (< 450KB), giữ nguyên định dạng gốc để bảo toàn chuyển động
+            if (file.type === 'image/gif' && file.size <= 450 * 1024) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    selectedCustomIconValue = e.target.result;
+                    updateEmojiPreview();
+                    showToast('Đã tải Custom Emoji động (GIF) lên thành công!');
+                };
+                reader.readAsDataURL(file);
+                return;
+            }
+
+            // Tự động nén và resize ảnh về 128x128px bằng Canvas để tránh lỗi QuotaExceededError của localStorage
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    try {
+                        const targetSize = 128;
+                        const offscreen = document.createElement('canvas');
+                        offscreen.width = targetSize;
+                        offscreen.height = targetSize;
+                        const offCtx = offscreen.getContext('2d');
+
+                        // Tính toán tỷ lệ giữ nguyên khung hình (contain) căn giữa
+                        const scale = Math.min(targetSize / img.width, targetSize / img.height);
+                        const drawW = img.width * scale;
+                        const drawH = img.height * scale;
+                        const offsetX = (targetSize - drawW) / 2;
+                        const offsetY = (targetSize - drawH) / 2;
+
+                        offCtx.clearRect(0, 0, targetSize, targetSize);
+                        offCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+                        // Xuất ra WebP/PNG dung lượng siêu nhẹ (~8-15KB)
+                        const compressedDataUrl = offscreen.toDataURL('image/png');
+                        selectedCustomIconValue = compressedDataUrl;
+                        updateEmojiPreview();
+                        showToast('Đã tối ưu & tải Custom Emoji (128x128) lên thành công!');
+                    } catch (err) {
+                        console.error('Lỗi nén ảnh Custom Emoji:', err);
+                        showToast('Không thể xử lý file ảnh này, vui lòng thử ảnh khác!');
+                    }
+                };
+                img.onerror = function () {
+                    showToast('File ảnh không hợp lệ hoặc bị hỏng!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setFilter(filterType) {
+            currentFilter = filterType;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white';
+            });
+            const activeBtn = document.getElementById(`filter-${filterType}`);
+            if (activeBtn) {
+                activeBtn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white/15 text-white shadow';
+            }
+            renderCardsGrid();
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'glass-panel px-4 py-3 rounded-2xl border border-emerald-500/40 bg-slate-900/95 text-white text-xs sm:text-sm font-medium shadow-2xl flex items-center gap-2.5 transform transition-all duration-300 translate-y-4 opacity-0';
+            toast.innerHTML = `<span class="w-4 h-4 inline-flex items-center justify-center shrink-0">${renderCustomEmojiHTML('ce_sparkle')}</span><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // Modal thêm sự kiện
+        function openAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Reset bộ chọn Custom Emoji về mặc định
+            selectedCustomIconValue = 'ce_cake';
+            switchEmojiTab('preset');
+            renderPresetEmojiPicker();
+            updateEmojiPreview();
+
+            // Mặc định điền sẵn thời gian ngày mai lúc 00:00 giờ VN
+            const tomorrowVn = new Date(Date.now() + 7 * 3600 * 1000 + 86400 * 1000);
+            const yyyy = tomorrowVn.getUTCFullYear();
+            const mm = String(tomorrowVn.getUTCMonth() + 1).padStart(2, '0');
+            const dd = String(tomorrowVn.getUTCDate()).padStart(2, '0');
+            const dtInput = document.getElementById('input-datetime');
+            dtInput.value = `${yyyy}-${mm}-${dd}T00:00`;
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function parseVnInputToUnix(datetimeLocalStr) {
+            if (!datetimeLocalStr) return null;
+            const isoWithVnOffset = `${datetimeLocalStr}:00+07:00`;
+            const ms = Date.parse(isoWithVnOffset);
+            return isNaN(ms) ? null : Math.floor(ms / 1000);
+        }
+
+        function handleAddEvent(e) {
+            e.preventDefault();
+            const title = document.getElementById('input-title').value.trim();
+            const theme = document.getElementById('input-theme').value;
+            const dtVal = document.getElementById('input-datetime').value;
+            const unix = parseVnInputToUnix(dtVal);
+
+            if (!title || !unix) return;
+
+            const newEvent = {
+                id: 'custom-' + Date.now(),
+                title,
+                icon: selectedCustomIconValue || 'ce_sparkle',
+                timestamp: unix,
+                theme,
+                category: 'Cá nhân',
+                isCustom: true
+            };
+
+            allEvents.push(newEvent);
+            allEvents.sort((a, b) => a.timestamp - b.timestamp);
+            saveCustomEvents();
+
+            closeAddModal();
+            document.getElementById('add-event-form').reset();
+            
+            selectEvent(newEvent.id, true);
+            renderCardsGrid();
+            showToast(`Đã thêm sự kiện <b>${title}</b>!`);
+        }
+
+        function deleteCustomEvent(e, id) {
+            e.stopPropagation();
+            allEvents = allEvents.filter(ev => ev.id !== id);
+            saveCustomEvents();
+
+            if (selectedEventId === id) {
+                const nowSec = Math.floor(Date.now() / 1000);
+                const nextEv = allEvents.find(ev => ev.timestamp > nowSec) || allEvents[0];
+                if (nextEv) selectEvent(nextEv.id, false);
+            }
+            renderCardsGrid();
+            showToast('Đã xóa sự kiện cá nhân.');
+        }
+
+        // =========================================================================
+        // 6. HIỆU ỨNG HẠT CANVAS (TUYẾT RƠI, HOA ĐÀO, TRÁI TIM, PHÁO HOA)
+        // =========================================================================
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let fireworks = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function initParticles() {
+            particles = [];
+            const count = window.innerWidth < 640 ? 28 : 50;
+            for (let i = 0; i < count; i++) {
+                particles.push(createParticle(true));
+            }
+        }
+
+        function createParticle(randomY = false) {
+            const w = canvas.width;
+            const h = canvas.height;
+            return {
+                x: Math.random() * w,
+                y: randomY ? Math.random() * h : -20,
+                size: Math.random() * 5 + 3,
+                speedY: Math.random() * 1.2 + 0.4,
+                speedX: (Math.random() - 0.5) * 0.8,
+                rotation: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.03,
+                opacity: Math.random() * 0.5 + 0.25,
+                variant: Math.random() > 0.5 ? 0 : 1
+            };
+        }
+
+        // Bắn pháo hoa ăn mừng
+        function triggerCelebrationBurst() {
+            const colors = ['#f43f5e', '#fbbf24', '#34d399', '#60a5fa', '#c084fc', '#fb7185'];
+            for (let b = 0; b < 5; b++) {
+                const cx = canvas.width * (0.2 + Math.random() * 0.6);
+                const cy = canvas.height * (0.15 + Math.random() * 0.35);
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                for (let i = 0; i < 42; i++) {
+                    const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.2;
+                    const speed = Math.random() * 5 + 2;
+                    fireworks.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        color,
+                        size: Math.random() * 3 + 1.5
+                    });
+                }
+            }
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Vẽ hạt nền nhẹ nhàng theo chủ đề sự kiện
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.y += p.speedY;
+                p.x += p.speedX + Math.sin(p.y * 0.01) * 0.3;
+                p.rotation += p.rotSpeed;
+
+                if (p.y > canvas.height + 20) {
+                    particles[i] = createParticle(false);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.globalAlpha = p.opacity;
+
+                if (currentParticleMode === 'snow') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size * 0.6, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (currentParticleMode === 'blossom') {
+                    // Cánh hoa đào hồng & hoa mai vàng
+                    ctx.fillStyle = p.variant === 0 ? '#fda4af' : '#fde047';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (currentParticleMode === 'hearts') {
+                    ctx.fillStyle = p.variant === 0 ? '#f43f5e' : '#ec4899';
+                    ctx.font = `${Math.round(p.size * 2.2)}px sans-serif`;
+                    ctx.fillText('♥', -p.size, p.size);
+                } else if (currentParticleMode === 'stars') {
+                    ctx.fillStyle = p.variant === 0 ? '#facc15' : '#f87171';
+                    ctx.font = `${Math.round(p.size * 2.2)}px sans-serif`;
+                    ctx.fillText('★', -p.size, p.size);
+                } else {
+                    // Sparkles lễ hội
+                    ctx.fillStyle = p.variant === 0 ? '#a5b4fc' : '#f9a8d4';
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                }
+
+                ctx.restore();
+            }
+
+            // Vẽ pháo hoa bùng nổ (nếu có)
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const fw = fireworks[i];
+                fw.x += fw.vx;
+                fw.y += fw.vy;
+                fw.vy += 0.08; // Trọng lực nhẹ
+                fw.vx *= 0.98;
+                fw.alpha -= 0.016;
+
+                if (fw.alpha <= 0) {
+                    fireworks.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = fw.alpha;
+                ctx.fillStyle = fw.color;
+                ctx.beginPath();
+                ctx.arc(fw.x, fw.y, fw.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(drawParticles);
+        }
+
+        // =========================================================================
+        // 7. KHỞI TẠO KHI TRANG TẢI XONG
+        // =========================================================================
+        window.onload = function () {
+            initStaticCustomIcons();
+            loadEvents();
+            renderCardsGrid();
+            initParticles();
+            drawParticles();
+
+            // Cập nhật đồng hồ đếm ngược mỗi 1 giây
+            setInterval(updateTick, 1000);
+        };
+    </script>
+</body>
+</html>
